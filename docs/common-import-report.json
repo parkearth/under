@@ -1,0 +1,17 @@
+{
+  "imported_at": "2026-12-07T06:24:24.292131+00:00",
+  "source_updated_at": "2026-02-23T17:24:27+08:00",
+  "source": "https://data.taipei/dataset/detail?id=f370b184-519a-4198-b0ff-6197b5319123",
+  "system_type": "common",
+  "accepted": 3949,
+  "rejected": 0,
+  "rejection_examples": [],
+  "files": [
+    {
+      "file": "common.xml",
+      "sha256": "48c63f672f69c6a0ea81f519637c92067b6e5b9a2841134f502f05fccfe74b4d"
+    }
+  ],
+  "depth_evidence": "https://service.bip.gov.tw/3dgis/HomePage/upload/download/11/加工區教育訓練簡報_竣工圖資管理模組_管線單位.PDF#page=8",
+  "coverage": "共同管道官方 XML 單一完整檔案；未涵蓋其他管線系統"
+}

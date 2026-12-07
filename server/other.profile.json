@@ -1,0 +1,29 @@
+{
+  "system_type": "other",
+  "source_url": "https://data.taipei/dataset/detail?id=17e83011-e472-4a4c-b5d9-3dcc45dca0f8",
+  "source_updated_at": "2026-02-23T17:00:52+08:00",
+  "coordinate_dimension": 3,
+  "depth_unit": null,
+  "depth_evidence": null,
+  "coverage": "自來水系統其他設施：官方頁面所有下載分檔",
+  "resources": [
+    {
+      "url": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=0511dea3-2d41-400a-beb6-8cbf095d14b3",
+      "updated_at": "2026-02-23T17:00:52+08:00"
+    }
+  ],
+  "fields": {
+    "id": "識別碼",
+    "start_node": "起點編號",
+    "end_node": "終點編號",
+    "pipe_material": "管線材料",
+    "width": "設施寬度",
+    "height": "設施高度",
+    "start_depth": "起點埋設深度",
+    "end_depth": "終點埋設深度",
+    "length": "設施長度",
+    "installation_date": "設置日期",
+    "status": "使用狀態",
+    "management_unit": "管理單位"
+  }
+}

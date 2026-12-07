@@ -1,0 +1,65 @@
+[
+  {
+    "system_type": "water",
+    "name": "自來水系統管線",
+    "dataset_id": "af167303-0e5f-45dd-b624-a01f541565ce",
+    "status": "imported",
+    "last_error": null
+  },
+  {
+    "system_type": "sewer",
+    "name": "污水系統管線",
+    "dataset_id": "9b25821a-c0d0-438d-a027-4a09f4640813",
+    "status": "not_imported",
+    "last_error": "官方下載請求回傳 HTTP 503"
+  },
+  {
+    "system_type": "telecom",
+    "name": "一般電信系統管線",
+    "dataset_id": "89e4e1e3-b174-4b67-9073-7eb273e4f711",
+    "status": "imported",
+    "last_error": null
+  },
+  {
+    "system_type": "gas",
+    "name": "供氣系統管線",
+    "dataset_id": "0a648f1e-e014-42e8-9438-7e1cd6efe34c",
+    "status": "not_imported",
+    "last_error": "部分分檔下載回傳 HTTP 503；未以片段取代完整資料集"
+  },
+  {
+    "system_type": "common",
+    "name": "共同管道",
+    "dataset_id": "f370b184-519a-4198-b0ff-6197b5319123",
+    "status": "imported",
+    "last_error": null
+  },
+  {
+    "system_type": "manhole",
+    "name": "自來水系統人手孔",
+    "dataset_id": "7b1b2262-eb9e-4faf-a7d1-01c0ec29328f",
+    "status": "imported",
+    "last_error": null
+  },
+  {
+    "system_type": "hydrant",
+    "name": "自來水系統消防栓",
+    "dataset_id": "75e76c74-1934-431a-8831-690f0a254784",
+    "status": "imported",
+    "last_error": null
+  },
+  {
+    "system_type": "pole",
+    "name": "一般電信系統電桿",
+    "dataset_id": "35a72367-eb2e-4bc1-a66b-fe855457a5d8",
+    "status": "imported",
+    "last_error": null
+  },
+  {
+    "system_type": "other",
+    "name": "自來水系統其他設施",
+    "dataset_id": "17e83011-e472-4a4c-b5d9-3dcc45dca0f8",
+    "status": "imported",
+    "last_error": null
+  }
+]

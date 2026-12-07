@@ -1,0 +1,18 @@
+{
+  "system_type": "common",
+  "source_url": "https://data.taipei/dataset/detail?id=f370b184-519a-4198-b0ff-6197b5319123",
+  "download_url": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=67a3ea98-1b23-49de-8901-344ddc84f500",
+  "source_updated_at": "2026-02-23T17:24:27+08:00",
+  "crs": "EPSG:3826",
+  "coordinate_dimension": 3,
+  "depth_unit": "m",
+  "depth_evidence": "https://service.bip.gov.tw/3dgis/HomePage/upload/download/11/加工區教育訓練簡報_竣工圖資管理模組_管線單位.PDF#page=8",
+  "dimension_units": {
+    "0": "mm",
+    "1": "inch",
+    "2": "cm",
+    "3": "m"
+  },
+  "dimension_evidence": "https://service.bip.gov.tw/3dgis/HomePage/upload/download/11/加工區教育訓練簡報_竣工圖資管理模組_管線單位.PDF#page=7",
+  "coverage": "共同管道官方 XML 單一完整檔案；未涵蓋其他管線系統"
+}

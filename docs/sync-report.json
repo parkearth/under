@@ -1,0 +1,76 @@
+[
+  {
+    "system_type": "gas",
+    "error": "部分分檔下載回傳 HTTP 503；未以片段取代完整資料集"
+  },
+  {
+    "system_type": "sewer",
+    "error": "官方下載請求回傳 HTTP 503"
+  },
+  {
+    "imported_at": "2026-12-07T07:09:59.410708+00:00",
+    "source_updated_at": "2026-02-23T14:13:12+08:00",
+    "source": "https://data.taipei/dataset/detail?id=89e4e1e3-b174-4b67-9073-7eb273e4f711",
+    "system_type": "telecom",
+    "accepted": 330292,
+    "rejected": 0,
+    "rejection_examples": [],
+    "files": [
+      {
+        "file": "telecom-1.xml",
+        "sha256": "2632b01766835abb5a710219bdfc0ceac08abc48b2e8e5d23642d5951429c8e2"
+      },
+      {
+        "file": "telecom-2.xml",
+        "sha256": "7f559fe593c121041e7f69cb8dce5376461b84ba1319912b81d878d4e5b89359"
+      },
+      {
+        "file": "telecom-3.xml",
+        "sha256": "d9af42894a0e8a0019459919730aa23d6000afc0f507a13b3c41a1c657604c7a"
+      },
+      {
+        "file": "telecom-4.xml",
+        "sha256": "04bdcca485c4c6d59167ee57b480dd05a3926497d6533b0483d4babb0ec17ddb"
+      }
+    ],
+    "depth_evidence": "https://service.bip.gov.tw/3dgis/HomePage/upload/download/11/加工區教育訓練簡報_竣工圖資管理模組_管線單位.PDF#page=8",
+    "coverage": "一般電信系統管線：官方頁面所有下載分檔"
+  },
+  {
+    "imported_at": "2026-12-07T07:15:37.899622+00:00",
+    "source_updated_at": "2026-02-23T16:48:23+08:00",
+    "source": "https://data.taipei/dataset/detail?id=af167303-0e5f-45dd-b624-a01f541565ce",
+    "system_type": "water",
+    "accepted": 575384,
+    "rejected": 0,
+    "rejection_examples": [],
+    "files": [
+      {
+        "file": "water-1.xml",
+        "sha256": "13ec305991d8ab77390dbf2c3f393ddb92f903dd6db001efef90b6248159dcbf"
+      },
+      {
+        "file": "water-2.xml",
+        "sha256": "4d714ccffe72f19cd90f3aac1a9ff810a6eab88076fc792c92b93f5ad9993da3"
+      },
+      {
+        "file": "water-3.xml",
+        "sha256": "4928b8bc95183362215f47fca38ccd988fd212e7b53df6992c0d9f0f5f30a1cf"
+      },
+      {
+        "file": "water-4.xml",
+        "sha256": "be77821f934e6ef68d019623dda53b9cb4219b04a9ae80335a7530c2a578a96f"
+      },
+      {
+        "file": "water-5.xml",
+        "sha256": "e6ce20dcd41c00985f514c1f754ea68937b9a95d6cc7ddbcbff906e556fdce0d"
+      },
+      {
+        "file": "water-6.xml",
+        "sha256": "5c02773b0dcd92f53f86b97d63543bd78931f246d2f32e2d91320a6ee3cd41e8"
+      }
+    ],
+    "depth_evidence": "https://service.bip.gov.tw/3dgis/HomePage/upload/download/11/加工區教育訓練簡報_竣工圖資管理模組_管線單位.PDF#page=8",
+    "coverage": "自來水系統管線：官方完整 6 分檔"
+  }
+]

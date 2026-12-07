@@ -1,0 +1,48 @@
+{
+  "system_type": "telecom",
+  "source_url": "https://data.taipei/dataset/detail?id=89e4e1e3-b174-4b67-9073-7eb273e4f711",
+  "source_updated_at": "2026-02-23T14:13:12+08:00",
+  "coordinate_dimension": 3,
+  "depth_unit": "m",
+  "depth_evidence": "https://service.bip.gov.tw/3dgis/HomePage/upload/download/11/加工區教育訓練簡報_竣工圖資管理模組_管線單位.PDF#page=8",
+  "coverage": "一般電信系統管線：官方頁面所有下載分檔",
+  "resources": [
+    {
+      "url": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=c7a696c2-70fd-40c6-bb51-1ab7dc677719",
+      "updated_at": "2026-02-23T14:22:56+08:00"
+    },
+    {
+      "url": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=1f685ec9-9e71-4442-b5f7-5b5750608569",
+      "updated_at": "2026-02-23T14:14:46+08:00"
+    },
+    {
+      "url": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=ffef3e3b-83d0-4d64-a661-26f015dcb239",
+      "updated_at": "2026-02-23T14:13:55+08:00"
+    },
+    {
+      "url": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=04f0c092-4580-4e4e-afd9-9c1ec364bbb4",
+      "updated_at": "2026-02-23T14:13:12+08:00"
+    }
+  ],
+  "fields": {
+    "id": "識別碼",
+    "start_node": "起點編號",
+    "end_node": "終點編號",
+    "pipe_material": "管線材料",
+    "width": "管徑寬度",
+    "height": "管徑高度",
+    "start_depth": "起點埋設深度",
+    "end_depth": "終點埋設深度",
+    "length": "管線長度",
+    "installation_date": "設置日期",
+    "status": "使用狀態",
+    "management_unit": "管理單位"
+  },
+  "dimension_units": {
+    "0": "mm",
+    "1": "inch",
+    "2": "cm",
+    "3": "m"
+  },
+  "dimension_evidence": "https://service.bip.gov.tw/3dgis/HomePage/upload/download/11/加工區教育訓練簡報_竣工圖資管理模組_管線單位.PDF#page=7"
+}

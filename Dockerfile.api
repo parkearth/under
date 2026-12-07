@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY server/requirements.txt /app/server/requirements.txt
+RUN pip install --no-cache-dir -r server/requirements.txt
+COPY server /app/server
+COPY public/data /app/public/data
+RUN python server/restore_snapshot.py
+ENV UNDERCITY_DB=/app/data/undercity.sqlite3
+EXPOSE 8000
+CMD ["uvicorn","server.app:app","--host","0.0.0.0","--port","8000"]

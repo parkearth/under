@@ -1,0 +1,16 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports: ["8080:80"]
+    depends_on: [api]
+    restart: unless-stopped
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      GEOCODER_USER_AGENT: "${GEOCODER_USER_AGENT:-TaipeiUnderCity/1.0}"
+      GEOCODER_URL: "${GEOCODER_URL:-https://nominatim.openstreetmap.org/search}"
+    restart: unless-stopped

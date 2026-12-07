@@ -1,0 +1,29 @@
+{
+  "system_type": "pole",
+  "source_url": "https://data.taipei/dataset/detail?id=35a72367-eb2e-4bc1-a66b-fe855457a5d8",
+  "source_updated_at": "2026-02-23T14:46:50+08:00",
+  "coordinate_dimension": 3,
+  "depth_unit": null,
+  "depth_evidence": null,
+  "coverage": "一般電信系統電桿：官方頁面所有下載分檔",
+  "resources": [
+    {
+      "url": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=ffe47bc4-5c0a-4b55-bf68-11ccf9affea6",
+      "updated_at": "2026-02-23T14:46:50+08:00"
+    }
+  ],
+  "fields": {
+    "id": "識別碼",
+    "start_node": "起點編號",
+    "end_node": "終點編號",
+    "pipe_material": "材質",
+    "width": "管徑寬度",
+    "height": "管徑高度",
+    "start_depth": "起點埋設深度",
+    "end_depth": "終點埋設深度",
+    "length": "長度",
+    "installation_date": "設置日期",
+    "status": "使用狀態",
+    "management_unit": "管理單位"
+  }
+}
