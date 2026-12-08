@@ -46,6 +46,7 @@ docker compose up --build -d
 - 「地下 3D」以起終點埋深沿線長比例內插，旋轉／縮放／俯視；地面可見具座標對應的 OSM 半透明圖磚及管線平面光影，可調底圖透明度。滑桿控制可見深度，可啟用垂直切割。
 - 地下 3D 控制預設收成左下圓形按鈕，點選展開深度、地表透明度與建物圖層選項。
 - 「官方 3D 建物」會串流臺北市都市發展局 2025 年 LOD1 全市建物白模（I3S），與通過埋深檢查的管線同場顯示；可在深度面板關閉，並使用原有的 Three.js 地下剖面。建物服務或 3D 引擎無法載入時自動回到原有 3D。剖面切割使用原有 3D 模式。
+- 地下 3D 依目前視角最多顯示五種管線類別的同色引線標籤；標籤連到地面投影位置，旋轉／縮放時會更新。可點管線查看實際設施欄位。
 - 「單一管線 3D 檢視」隔離選取設施。切回多管線可恢復全部已啟用圖層。
 - 「切換展示」顯示 15 筆明確標識的合成線段，與真實管線完全分開。展示的深度只屬於合成場景。
 - 「我的收藏」儲存**目前地圖中心**於本機，不會上傳位置。
@@ -85,9 +86,9 @@ GeoJSON Feature 的 `geometry` 為 WGS84 Point 或 LineString，`properties` 包
 
 官方建物模式透過 ArcGIS Maps SDK 串接[臺北市都市發展局 2025 年 LOD1 I3S 服務](https://historygis.udd.gov.taipei/arcgis/rest/services/Hosted/LOD1_2025/SceneServer)。不使用需要 API 金鑰的高程服務；地表為平面示意，建物模型與管線沒有實測垂直高程配準。管線使用相對地表深度及 ×8 視覺放大，**不能據此判讀建物基礎、地下室與管線的實際間距或衝突**。此模式需要網路、外部 3D 引擎與官方服務可連線；服務中斷會退回原有模式，不會顯示虛構建物。離線不快取建物模型。
 
-AR 入口在 iPhone 與 Android 提供相機疊圖：使用者允許攝影機與定位後，對照街景手動校準方向及左右位移。只顯示深度及單位已確認的線形，並提示 GPS 誤差。這種疊圖沒有空間追蹤、視覺地標錨定、地形高程或施工精度；須由使用者校準。瀏覽器若回報支援 WebXR `immersive-ar`，可再選用 WebXR 空間追蹤，使用原有的手動方向、前後／左右偏移及手機距地表高度調整。裝置或權限不支援時可留在相機疊圖，亦可切換 3D。尚未進行實機相機與現地 AR 驗收。
+AR 入口在 iPhone 與 Android 提供感測器相機透視：使用者允許攝影機、方向感測及定位後，依 GPS 與手機朝向／傾角將已確認埋深的線形投影到攝影畫面。iPhone Safari 需由點擊「開啟相機並授權感測器」觸發動作與方向權限；沒有絕對方向資訊時不畫固定俯視線，並提示切換地下 3D。GPS 使用 watchPosition 隨位置更新；附近資料範圍之外會重新載入分區。可手動校準方向、傾角、左右／前後位移、鏡頭視角與手機高度。這種疊圖沒有視覺空間錨定、實測地形高程或施工精度。瀏覽器若回報支援 WebXR `immersive-ar`，仍可切換空間追蹤模式。尚未進行 iPhone 現地 AR 驗收。
 
-相機 AR 的控制面板收在左下圓形按鈕。開啟相機後自動要求 GPS，並另外查詢手機位置周邊的已選圖層分區，再優先投影最近的可用線形；沒有埋深合格資料時會顯示實際數量與原因。畫面右下有數位縮放 +/-，也可雙指縮放，並同步縮放疊圖；此縮放不是硬體鏡頭光學變焦。方向仍需手動對照街景校準，0° 代表朝北。離線僅能回復先前快取的相同查詢範圍。
+相機 AR 的控制面板收在左下圓形按鈕。開啟相機後自動要求 GPS，並另外查詢手機位置周邊的已選圖層分區，再優先投影最近的可用線形；沒有埋深合格資料時會顯示實際數量與原因。畫面右下有數位縮放 +/-，也可雙指縮放，透視投影會依鏡頭縮放調整；此縮放不是硬體鏡頭光學變焦。離線僅能回復先前快取的相同查詢範圍。
 
 ## 匯入與更新
 
@@ -116,6 +117,7 @@ Service Worker 預快取編譯後 HTML/JS/CSS/圖示。IndexedDB 保留最近最
 - `src/api.ts`：API／分區快照與 IndexedDB。
 - `src/components/CityMap.tsx`：MapLibre 圖層與選取。
 - `src/components/CameraAR.tsx`：iPhone／Android 相機疊圖與手動校準。
+- `src/arProjection.ts`：以 GPS、裝置方向、俯仰角及埋深計算透視投影。
 - `src/components/Underground.tsx`：Three.js、剖面、WebXR。
 - `src/components/OfficialBuildings.tsx`：官方 I3S 建物場景與管線套疊。
 - `src/App.tsx`、`src/style.css`：手機優先操作介面。
@@ -132,4 +134,4 @@ python -m pytest server -q
 npm run build
 ```
 
-一般本地建置會產生 `public/release/TaipeiUnderCity_v1.6.0_mobile_ar_source.zip`；GitHub Actions 設定 `SKIP_SOURCE_PACKAGE=1`，不在公開網站重複打包原始碼。原始碼包內含完整分區檔，不含密鑰、node_modules、原始大型 XML、SQLite 或服務帳號。
+一般本地建置會產生 `public/release/TaipeiUnderCity_v1.7.0_sensor_ar_labels_source.zip`；GitHub Actions 設定 `SKIP_SOURCE_PACKAGE=1`，不在公開網站重複打包原始碼。原始碼包內含完整分區檔，不含密鑰、node_modules、原始大型 XML、SQLite 或服務帳號。

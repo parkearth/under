@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {can3D,systems,type Facility} from '../model';
+import PipeLabels,{type PipeMark} from './PipeLabels';
 
 // The City publishes an I3S LOD1 building scene, streamed by the ArcGIS SDK.
 // Nothing from this service is rebranded as a surveyed underground elevation.
@@ -24,17 +25,17 @@ function loadSdk(){
 
 type Props={features:Facility[];viewCenter:[number,number];depth:number;opacity:number;mapOpacity:number;onSelect:(f:Facility)=>void;onFallback:(message:string)=>void};
 export default function OfficialBuildings({features,viewCenter,depth,opacity,mapOpacity,onSelect,onFallback}:Props){
- const host=useRef<HTMLDivElement>(null),context=useRef<any>(null),selection=useRef(onSelect),fallback=useRef(onFallback);
- const [state,setState]=useState<'loading'|'ready'>('loading');selection.current=onSelect;fallback.current=onFallback;
+ const host=useRef<HTMLDivElement>(null),context=useRef<any>(null),selection=useRef(onSelect),fallback=useRef(onFallback),currentFeatures=useRef(features),currentDepth=useRef(depth);
+ const [state,setState]=useState<'loading'|'ready'>('loading'),[marks,setMarks]=useState<PipeMark[]>([]),[viewport,setViewport]=useState({width:0,height:0});selection.current=onSelect;fallback.current=onFallback;currentFeatures.current=features;currentDepth.current=depth;
  useEffect(()=>{
   let cancelled=false;let view:any;
   (async()=>{
    try{
     await within(loadSdk(),25000);
     if(cancelled||!host.current)return;
-    const [Map,SceneView,SceneLayer,GraphicsLayer,Graphic,WebTileLayer,Basemap,Ground]=await (window as any).$arcgis.import([
+    const [Map,SceneView,SceneLayer,GraphicsLayer,Graphic,WebTileLayer,Basemap,Ground,Point]=await (window as any).$arcgis.import([
      '@arcgis/core/Map.js','@arcgis/core/views/SceneView.js','@arcgis/core/layers/SceneLayer.js',
-     '@arcgis/core/layers/GraphicsLayer.js','@arcgis/core/Graphic.js','@arcgis/core/layers/WebTileLayer.js','@arcgis/core/Basemap.js','@arcgis/core/Ground.js'
+     '@arcgis/core/layers/GraphicsLayer.js','@arcgis/core/Graphic.js','@arcgis/core/layers/WebTileLayer.js','@arcgis/core/Basemap.js','@arcgis/core/Ground.js','@arcgis/core/geometry/Point.js'
     ]);
     if(cancelled||!host.current)return;
     const buildings=new SceneLayer({url:BUILDING_SERVICE,title:'臺北市都發局 2025 LOD1 建物白模',opacity:.7,popupEnabled:false});
@@ -48,11 +49,27 @@ export default function OfficialBuildings({features,viewCenter,depth,opacity,map
     await within(view.whenLayerView(buildings),25000);
     if(cancelled)return;
     const click=view.on('click',async(e:any)=>{const hit=await view.hitTest(e,{include:[pipes],exclude:[map.ground]});const graphic=hit.results.find((r:any)=>r.graphic?.layer===pipes)?.graphic;const f=context.current?.byId.get(graphic?.attributes?.uid);if(f)selection.current(f);});
-    context.current={view,map,buildings,pipes,projections,Graphic,byId:new globalThis.Map(),click};
+    const updateLabels=()=>{
+     if(cancelled||!view.width||!view.height)return;
+     setViewport({width:view.width,height:view.height});
+     const best=new globalThis.Map<string,{mark:PipeMark;score:number}>();
+     for(const f of currentFeatures.current.filter(can3D).slice(0,250)){
+      if(f.geometry.type!=='LineString'||Math.min(f.properties.start_depth!,f.properties.end_depth!)>currentDepth.current)continue;
+      const p=f.geometry.coordinates[Math.floor(f.geometry.coordinates.length/2)];
+      const screen=view.toScreen(new Point({longitude:p[0],latitude:p[1],z:.5,spatialReference:{wkid:4326}}));
+      if(!screen||screen.x<12||screen.x>view.width-12||screen.y<230||screen.y>view.height-170)continue;
+      const score=(screen.x-view.width/2)**2+(screen.y-view.height*.6)**2;
+      const type=f.properties.system_type;
+      if(!best.has(type)||best.get(type)!.score>score)best.set(type,{mark:{system:type,x:screen.x,y:screen.y},score});
+     }
+     setMarks([...best.values()].sort((a,b)=>a.score-b.score).slice(0,5).map(v=>v.mark));
+    };
+    const labelTimer=window.setInterval(updateLabels,280);updateLabels();
+    context.current={view,map,buildings,pipes,projections,Graphic,byId:new globalThis.Map(),click,labelTimer};
     setState('ready');
    }catch(e){if(!cancelled)fallback.current(`官方建物服務無法載入：${e instanceof Error?e.message:'請稍後再試'}；已切回原有 3D`);view?.destroy();view=undefined;}
   })();
-  return()=>{cancelled=true;context.current?.click.remove();context.current=null;view?.destroy();};
+  return()=>{cancelled=true;context.current?.click.remove();if(context.current?.labelTimer)clearInterval(context.current.labelTimer);context.current=null;view?.destroy();};
  },[viewCenter[0],viewCenter[1]]);
  useEffect(()=>{
   const c=context.current;if(!c)return;
@@ -71,7 +88,7 @@ export default function OfficialBuildings({features,viewCenter,depth,opacity,map
   // ArcGIS does not provide the Three.js section plane; hide pipes beyond the chosen depth.
   c.pipes.graphics.forEach((g:any)=>{const f=c.byId.get(g.attributes.uid);g.visible=!!f&&Math.min(f.properties.start_depth,f.properties.end_depth)<=depth;});
  },[depth,opacity,mapOpacity,features,state]);
- return <><div className="scene official-building-scene" ref={host}/>{state==='loading'&&<div className="building-loading glass">正在串流臺北市官方 3D 建物…</div>}
+ return <><div className="scene official-building-scene" ref={host}/><PipeLabels marks={marks} width={viewport.width} height={viewport.height}/>{state==='loading'&&<div className="building-loading glass">正在串流臺北市官方 3D 建物…</div>}
   <div className="scene-caption"><span>UNDERGROUND / OFFICIAL BUILDINGS</span><h2>地上與地下，同一座城市</h2><p>臺北市都發局 2025 LOD1 建物白模 · © OpenStreetMap contributors · 管線埋深 ×8 示意</p></div>
   <div className="scene-attribution"><a href={BUILDING_SERVICE} target="_blank" rel="noreferrer">建物來源：臺北市都發局 2025 LOD1</a> · 平面地表示意／垂直高程未配準，非施工定位</div>
   <div className="view-controls"><button onClick={()=>context.current?.view.goTo({center:viewCenter,zoom:17,tilt:0})}>俯視</button><button onClick={()=>context.current?.view.goTo({center:viewCenter,zoom:17,tilt:70})}>透視</button></div>

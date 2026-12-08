@@ -4,7 +4,7 @@
 
 ## 首次部署
 
-1. 解壓 `TaipeiUnderCity_v1.6.0_mobile_ar_source.zip`。確認內層 `TaipeiUnderCity` 有 `package.json`、`.github/workflows`、`public/data/index.json` 及 4,451 個 `.json.gz` 分區檔。
+1. 解壓 `TaipeiUnderCity_v1.7.0_sensor_ar_labels_source.zip`。確認內層 `TaipeiUnderCity` 有 `package.json`、`.github/workflows`、`public/data/index.json` 及 4,451 個 `.json.gz` 分區檔。
 2. 建議使用 GitHub Desktop 將內層所有內容複製到 `parkearth/under` 儲存庫**根目錄**，提交並推送至 `main`。不要只上傳 ZIP，也不要上傳 2 GB SQLite。既有 `docs` 編譯檔可保留；以下的 GitHub Actions 發布會改用 `dist`，不讀取它們。
 3. GitHub 儲存庫 **Settings → Pages → Build and deployment → Source** 改為 **GitHub Actions**，儲存。
 4. 在 **Actions** 頁籤手動執行 **Publish bundled official cells (first deployment)**，等它成功並確認網站顯示「官方分區資料」。這一步使用包內已驗證資料，不需重新下載大型 XML。
