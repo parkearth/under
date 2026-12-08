@@ -1,0 +1,51 @@
+name: Publish bundled official cells (first deployment)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: undercity-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Validate bundled cells
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('public/data');m=json.loads((p/'index.json').read_text())
+          assert m.get('format')=='geojson-gzip-v2' and not m.get('sampled')
+          assert m.get('total_features',0)>=900000
+          assert all((p/c['file']).is_file() for c in m['cells'])
+          assert sum((p/c['file']).stat().st_size for c in m['cells'])<=900000000
+          print(len(m['cells']),'cells /',m['total_features'],'official features')
+          PY
+      - run: npm ci
+      - name: Build static PWA
+        env:
+          SKIP_SOURCE_PACKAGE: '1'
+          PUBLIC_BASE: /under/
+          VITE_STATIC_ONLY: 'true'
+        run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
