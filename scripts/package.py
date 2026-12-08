@@ -1,7 +1,7 @@
 from pathlib import Path
 import zipfile
 root=Path(__file__).resolve().parent.parent
-out=root/'public/release/TaipeiUnderCity_v1.7.0_sensor_ar_labels_source.zip';out.parent.mkdir(parents=True,exist_ok=True)
+out=root/'public/release/TaipeiUnderCity_v1.8.0_scene_tools_source.zip';out.parent.mkdir(parents=True,exist_ok=True)
 exclude={'node_modules','dist','.git','.openai','.venv','__pycache__','.pytest_cache','release','test-results'}
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
  for p in root.rglob('*'):

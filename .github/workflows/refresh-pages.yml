@@ -37,8 +37,8 @@ jobs:
           npm ci
       - name: Download and validate official XML in temporary workspace
         run: |
-          python server/sync.py --systems water telecom common manhole hydrant pole other \
-            --required water telecom common manhole hydrant pole other \
+          python server/sync.py --systems water sewer telecom gas common manhole hydrant pole other \
+            --required water sewer telecom gas common manhole hydrant pole other \
             --db data/undercity.sqlite3
       - name: Export complete area cells with size guard
         run: python server/export_static.py --db data/undercity.sqlite3 --out public/data --max-bytes 900000000

@@ -82,11 +82,13 @@ GeoJSON Feature 的 `geometry` 為 WGS84 Point 或 LineString，`properties` 包
 
 ## 3D / AR 的範圍
 
+地下 3D 可手動點選右上「載入此範圍」，也會在場景移動結束後重讀視野附近分區；手機渲染額度按可用線形系統輪流分配。圖層面板提供單一類別聚焦。街道剖面展示與剖面線相交的已確認埋深管線；官方建物白模仍在上方場景參照，剖面不捏造建物地下室或實測地表高程。設施資訊卡提供欄位完整度 A/B/C、缺漏明細及官方來源連結；完整度不是測量精度。
+
 3D 採局部相對地表基準，不含實測地形模型；地面圖磚依 WGS84 座標配準於水平面，**不代表實測道路高程**。彩色光影表示可用管線的平面投影，並非地面設施。垂直放大 ×8，管徑是辨識符號；中間折點深度沿線長內插，不能視為逐點實測。深度尺規是圖例，不是可用於量測的空間工具。
 
 官方建物模式透過 ArcGIS Maps SDK 串接[臺北市都市發展局 2025 年 LOD1 I3S 服務](https://historygis.udd.gov.taipei/arcgis/rest/services/Hosted/LOD1_2025/SceneServer)。不使用需要 API 金鑰的高程服務；地表為平面示意，建物模型與管線沒有實測垂直高程配準。管線使用相對地表深度及 ×8 視覺放大，**不能據此判讀建物基礎、地下室與管線的實際間距或衝突**。此模式需要網路、外部 3D 引擎與官方服務可連線；服務中斷會退回原有模式，不會顯示虛構建物。離線不快取建物模型。
 
-AR 入口在 iPhone 與 Android 提供感測器相機透視：使用者允許攝影機、方向感測及定位後，依 GPS 與手機朝向／傾角將已確認埋深的線形投影到攝影畫面。iPhone Safari 需由點擊「開啟相機並授權感測器」觸發動作與方向權限；沒有絕對方向資訊時不畫固定俯視線，並提示切換地下 3D。GPS 使用 watchPosition 隨位置更新；附近資料範圍之外會重新載入分區。可手動校準方向、傾角、左右／前後位移、鏡頭視角與手機高度。這種疊圖沒有視覺空間錨定、實測地形高程或施工精度。瀏覽器若回報支援 WebXR `immersive-ar`，仍可切換空間追蹤模式。尚未進行 iPhone 現地 AR 驗收。
+AR 入口在 iPhone 與 Android 提供感測器相機透視：使用者允許攝影機、方向感測及定位後，依 GPS 與手機朝向／傾角將已確認埋深的線形投影到攝影畫面。iPhone Safari 需由點擊「開啟相機並授權感測器」觸發動作與方向權限；沒有絕對方向資訊時不畫固定俯視線，並提示切換地下 3D。GPS 使用 watchPosition 隨位置更新；附近資料範圍之外會重新載入分區。可手動校準方向、傾角、左右／前後位移、鏡頭視角與手機高度；亦可選擇 2 公里內參考地標，點選相機畫面中實際看到的地標輔助修正方向與傾角。這種疊圖沒有視覺空間錨定、實測地形高程或施工精度。瀏覽器若回報支援 WebXR `immersive-ar`，仍可切換空間追蹤模式。尚未進行 iPhone 現地 AR 驗收。
 
 相機 AR 的控制面板收在左下圓形按鈕。開啟相機後自動要求 GPS，並另外查詢手機位置周邊的已選圖層分區，再優先投影最近的可用線形；沒有埋深合格資料時會顯示實際數量與原因。畫面右下有數位縮放 +/-，也可雙指縮放，透視投影會依鏡頭縮放調整；此縮放不是硬體鏡頭光學變焦。離線僅能回復先前快取的相同查詢範圍。
 
@@ -99,7 +101,7 @@ python server/etl.py --xml data/raw/common.xml --profile server/common.profile.j
 
 # 從官方目錄探索所有分檔，下載後一次匯入。
 # 大型系統可能合計超過 1 GB；需在有足夠暫存空間的環境執行。
-python server/sync.py --systems water telecom common manhole hydrant pole other --required water telecom common manhole hydrant pole other --db data/undercity.sqlite3
+python server/sync.py --systems water sewer telecom gas common manhole hydrant pole other --required water sewer telecom gas common manhole hydrant pole other --db data/undercity.sqlite3
 python server/export_static.py --db data/undercity.sqlite3 --out public/data
 ```
 
@@ -116,9 +118,10 @@ Service Worker 預快取編譯後 HTML/JS/CSS/圖示。IndexedDB 保留最近最
 - `src/model.ts`：統一型別、安全規則、合成資料。
 - `src/api.ts`：API／分區快照與 IndexedDB。
 - `src/components/CityMap.tsx`：MapLibre 圖層與選取。
-- `src/components/CameraAR.tsx`：iPhone／Android 相機疊圖與手動校準。
+- `src/components/CameraAR.tsx`：iPhone／Android 相機疊圖、地標輔助與手動校準。
 - `src/arProjection.ts`：以 GPS、裝置方向、俯仰角及埋深計算透視投影。
 - `src/components/Underground.tsx`：Three.js、剖面、WebXR。
+- `src/components/CrossSection.tsx`、`src/sceneData.ts`、`src/quality.ts`：剖面交點、均衡場景管線與資料完整度。
 - `src/components/OfficialBuildings.tsx`：官方 I3S 建物場景與管線套疊。
 - `src/App.tsx`、`src/style.css`：手機優先操作介面。
 - `server/`：FastAPI、ETL、來源 profile、下載／更新與快照還原。
@@ -134,4 +137,4 @@ python -m pytest server -q
 npm run build
 ```
 
-一般本地建置會產生 `public/release/TaipeiUnderCity_v1.7.0_sensor_ar_labels_source.zip`；GitHub Actions 設定 `SKIP_SOURCE_PACKAGE=1`，不在公開網站重複打包原始碼。原始碼包內含完整分區檔，不含密鑰、node_modules、原始大型 XML、SQLite 或服務帳號。
+一般本地建置會產生 `public/release/TaipeiUnderCity_v1.8.0_scene_tools_source.zip`；GitHub Actions 設定 `SKIP_SOURCE_PACKAGE=1`，不在公開網站重複打包原始碼。原始碼包內含完整分區檔，不含密鑰、node_modules、原始大型 XML、SQLite 或服務帳號。

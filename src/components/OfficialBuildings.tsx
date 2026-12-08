@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {can3D,systems,type Facility} from '../model';
 import PipeLabels,{type PipeMark} from './PipeLabels';
+import {chooseScenePipes,sceneBounds} from '../sceneData';
 
 // The City publishes an I3S LOD1 building scene, streamed by the ArcGIS SDK.
 // Nothing from this service is rebranded as a surveyed underground elevation.
@@ -23,10 +24,10 @@ function loadSdk(){
  return sdkPromise;
 }
 
-type Props={features:Facility[];viewCenter:[number,number];depth:number;opacity:number;mapOpacity:number;onSelect:(f:Facility)=>void;onFallback:(message:string)=>void};
-export default function OfficialBuildings({features,viewCenter,depth,opacity,mapOpacity,onSelect,onFallback}:Props){
- const host=useRef<HTMLDivElement>(null),context=useRef<any>(null),selection=useRef(onSelect),fallback=useRef(onFallback),currentFeatures=useRef(features),currentDepth=useRef(depth);
- const [state,setState]=useState<'loading'|'ready'>('loading'),[marks,setMarks]=useState<PipeMark[]>([]),[viewport,setViewport]=useState({width:0,height:0});selection.current=onSelect;fallback.current=onFallback;currentFeatures.current=features;currentDepth.current=depth;
+type Props={features:Facility[];viewCenter:[number,number];depth:number;opacity:number;mapOpacity:number;onSelect:(f:Facility)=>void;onFallback:(message:string)=>void;registerViewport:(getBounds:()=>[number,number,number,number])=>void;onSceneMove:(bounds:[number,number,number,number])=>void};
+export default function OfficialBuildings({features,viewCenter,depth,opacity,mapOpacity,onSelect,onFallback,registerViewport,onSceneMove}:Props){
+ const host=useRef<HTMLDivElement>(null),context=useRef<any>(null),selection=useRef(onSelect),fallback=useRef(onFallback),moved=useRef(onSceneMove),register=useRef(registerViewport),currentFeatures=useRef(features),currentDepth=useRef(depth);
+ const [state,setState]=useState<'loading'|'ready'>('loading'),[marks,setMarks]=useState<PipeMark[]>([]),[viewport,setViewport]=useState({width:0,height:0});selection.current=onSelect;fallback.current=onFallback;moved.current=onSceneMove;register.current=registerViewport;currentFeatures.current=features;currentDepth.current=depth;
  useEffect(()=>{
   let cancelled=false;let view:any;
   (async()=>{
@@ -48,12 +49,21 @@ export default function OfficialBuildings({features,viewCenter,depth,opacity,map
     await within(view.when(),25000);
     await within(view.whenLayerView(buildings),25000);
     if(cancelled)return;
+    const viewportBounds=()=>{
+     const points=[{x:view.width*.12,y:view.height*.45},{x:view.width*.88,y:view.height*.45},{x:view.width*.12,y:view.height*.8},{x:view.width*.88,y:view.height*.8}].map(p=>view.toMap(p)).filter((p:any)=>p&&Number.isFinite(p.longitude)&&Number.isFinite(p.latitude));
+     const c=view.center;const longitude=c.longitude??viewCenter[0],latitude=c.latitude??viewCenter[1];
+     if(points.length<2)return sceneBounds([longitude,latitude]);
+     const xs=points.map((p:any)=>p.longitude),ys=points.map((p:any)=>p.latitude);
+     return sceneBounds([longitude,latitude],Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));
+    };
+    register.current(viewportBounds);
+    const stationary=view.watch('stationary',(value:boolean)=>{if(value)moved.current(viewportBounds())});
     const click=view.on('click',async(e:any)=>{const hit=await view.hitTest(e,{include:[pipes],exclude:[map.ground]});const graphic=hit.results.find((r:any)=>r.graphic?.layer===pipes)?.graphic;const f=context.current?.byId.get(graphic?.attributes?.uid);if(f)selection.current(f);});
     const updateLabels=()=>{
      if(cancelled||!view.width||!view.height)return;
      setViewport({width:view.width,height:view.height});
      const best=new globalThis.Map<string,{mark:PipeMark;score:number}>();
-     for(const f of currentFeatures.current.filter(can3D).slice(0,250)){
+     for(const f of chooseScenePipes(currentFeatures.current)){
       if(f.geometry.type!=='LineString'||Math.min(f.properties.start_depth!,f.properties.end_depth!)>currentDepth.current)continue;
       const p=f.geometry.coordinates[Math.floor(f.geometry.coordinates.length/2)];
       const screen=view.toScreen(new Point({longitude:p[0],latitude:p[1],z:.5,spatialReference:{wkid:4326}}));
@@ -65,16 +75,16 @@ export default function OfficialBuildings({features,viewCenter,depth,opacity,map
      setMarks([...best.values()].sort((a,b)=>a.score-b.score).slice(0,5).map(v=>v.mark));
     };
     const labelTimer=window.setInterval(updateLabels,280);updateLabels();
-    context.current={view,map,buildings,pipes,projections,Graphic,byId:new globalThis.Map(),click,labelTimer};
+    context.current={view,map,buildings,pipes,projections,Graphic,byId:new globalThis.Map(),click,labelTimer,stationary};
     setState('ready');
    }catch(e){if(!cancelled)fallback.current(`官方建物服務無法載入：${e instanceof Error?e.message:'請稍後再試'}；已切回原有 3D`);view?.destroy();view=undefined;}
   })();
-  return()=>{cancelled=true;context.current?.click.remove();if(context.current?.labelTimer)clearInterval(context.current.labelTimer);context.current=null;view?.destroy();};
+  return()=>{cancelled=true;context.current?.click.remove();context.current?.stationary.remove();if(context.current?.labelTimer)clearInterval(context.current.labelTimer);context.current=null;view?.destroy();};
  },[viewCenter[0],viewCenter[1]]);
  useEffect(()=>{
   const c=context.current;if(!c)return;
   c.pipes.removeAll();c.projections.removeAll();c.byId.clear();
-  for(const f of features.filter(can3D).slice(0,250)){
+  for(const f of chooseScenePipes(features)){
    if(f.geometry.type!=='LineString')continue;
    const coords=f.geometry.coordinates,dist=[0];
    for(let i=1;i<coords.length;i++)dist[i]=dist[i-1]+Math.hypot((coords[i][0]-coords[i-1][0])*100800,(coords[i][1]-coords[i-1][1])*110800);

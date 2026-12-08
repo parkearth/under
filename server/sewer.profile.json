@@ -1,0 +1,8 @@
+{
+  "system_type": "sewer",
+  "source_url": "https://data.taipei/dataset/detail?id=9b25821a-c0d0-438d-a027-4a09f4640813",
+  "depth_unit": "m",
+  "depth_evidence": "https://service.bip.gov.tw/3dgis/HomePage/upload/download/11/加工區教育訓練簡報_竣工圖資管理模組_管線單位.PDF#page=8",
+  "dimension_units": {"0": "mm", "1": "inch", "2": "cm", "3": "m"},
+  "dimension_evidence": "https://service.bip.gov.tw/3dgis/HomePage/upload/download/11/加工區教育訓練簡報_竣工圖資管理模組_管線單位.PDF#page=7"
+}

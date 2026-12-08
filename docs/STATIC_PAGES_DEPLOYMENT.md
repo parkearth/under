@@ -4,7 +4,7 @@
 
 ## 首次部署
 
-1. 解壓 `TaipeiUnderCity_v1.7.0_sensor_ar_labels_source.zip`。確認內層 `TaipeiUnderCity` 有 `package.json`、`.github/workflows`、`public/data/index.json` 及 4,451 個 `.json.gz` 分區檔。
+1. 解壓 `TaipeiUnderCity_v1.8.0_scene_tools_source.zip`。確認內層 `TaipeiUnderCity` 有 `package.json`、`.github/workflows`、`public/data/index.json` 及 4,451 個 `.json.gz` 分區檔。
 2. 建議使用 GitHub Desktop 將內層所有內容複製到 `parkearth/under` 儲存庫**根目錄**，提交並推送至 `main`。不要只上傳 ZIP，也不要上傳 2 GB SQLite。既有 `docs` 編譯檔可保留；以下的 GitHub Actions 發布會改用 `dist`，不讀取它們。
 3. GitHub 儲存庫 **Settings → Pages → Build and deployment → Source** 改為 **GitHub Actions**，儲存。
 4. 在 **Actions** 頁籤手動執行 **Publish bundled official cells (first deployment)**，等它成功並確認網站顯示「官方分區資料」。這一步使用包內已驗證資料，不需重新下載大型 XML。
@@ -13,11 +13,11 @@
 
 ## 定期更新
 
-`Refresh official data and publish PWA` 預設每週一臺北時間 03:17 執行，也可由 Actions 手動執行。它會從臺北市資料大平臺的**官方資源下載 API**抓取七類完整 XML，在 GitHub Actions 暫存環境執行 ETL、EPSG:3826 → WGS84 轉換、埋深與欄位檢查，再產生新的 gzip 分區檔。只有必要七類都成功、輸出小於 900 MB、建置成功時，才呼叫 Pages 發布。任何一步失敗，該次不部署，線上維持前次版本。
+`Refresh official data and publish PWA` 預設每週一臺北時間 03:17 執行，也可由 Actions 手動執行。它會從臺北市資料大平臺的**官方資源下載 API**抓取九類完整 XML，在 GitHub Actions 暫存環境執行 ETL、EPSG:3826 → WGS84 轉換、埋深與欄位檢查，再產生新的 gzip 分區檔。只有必要九類都成功、輸出小於 900 MB、建置成功時，才呼叫 Pages 發布。任何一步失敗，該次不部署，線上維持前次版本。
 
 本工作流程沒有把分區資料的更新結果回寫原始碼儲存庫；若修改程式碼，請重新執行 **Refresh official data and publish PWA** 以連同程式與最新來源一起部署。切勿在更新成功後手動執行首次部署工作流程，否則會回到包內較舊的初始資料。GitHub 可能在公開儲存庫長期沒有活動後停用排程，請定期檢查 Actions。
 
-污水與供氣因先前分檔下載失敗，初始資料沒有這兩類；排程也不會假裝它們已匯入。待官方全部分檔可用且完成欄位核對後，才加入必要更新清單。
+污水與供氣因先前分檔下載失敗，初始資料仍沒有這兩類。新版排程將重試全部污水兩檔與供氣三檔，且以九類全部成功為發布條件。任何分檔失敗時保留線上前次發行版與日期；在 Actions 尚未成功前，請勿期待初始資料出現這兩類。
 
 ## 資料時間與查詢限制
 

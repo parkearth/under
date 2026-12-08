@@ -1,0 +1,8 @@
+{
+  "system_type": "gas",
+  "source_url": "https://data.taipei/dataset/detail?id=0a648f1e-e014-42e8-9438-7e1cd6efe34c",
+  "depth_unit": "m",
+  "depth_evidence": "https://service.bip.gov.tw/3dgis/HomePage/upload/download/11/加工區教育訓練簡報_竣工圖資管理模組_管線單位.PDF#page=8",
+  "dimension_units": {"0": "mm", "1": "inch", "2": "cm", "3": "m"},
+  "dimension_evidence": "https://service.bip.gov.tw/3dgis/HomePage/upload/download/11/加工區教育訓練簡報_竣工圖資管理模組_管線單位.PDF#page=7"
+}
