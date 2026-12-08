@@ -66,7 +66,7 @@ def load_dataset(item,rawdir):
  return paths,profile
 
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--systems',nargs='+');p.add_argument('--db',default='data/undercity.sqlite3');p.add_argument('--raw',default='data/raw');p.add_argument('--export');a=p.parse_args();rawdir=Path(a.raw);rawdir.mkdir(parents=True,exist_ok=True)
+ p=argparse.ArgumentParser();p.add_argument('--systems',nargs='+');p.add_argument('--required',nargs='+',default=[]);p.add_argument('--db',default='data/undercity.sqlite3');p.add_argument('--raw',default='data/raw');p.add_argument('--export');a=p.parse_args();rawdir=Path(a.raw);rawdir.mkdir(parents=True,exist_ok=True)
  catalogue=json.loads((ROOT/'catalog.json').read_text());items=[i for i in catalogue if not a.systems or i['system_type'] in a.systems];reports=[]
  with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
   tasks={pool.submit(load_dataset,i,rawdir):i for i in items}
@@ -76,4 +76,6 @@ if __name__=='__main__':
     paths,profile=future.result();(ROOT/f"{item['system_type']}.profile.json").write_text(json.dumps(profile,ensure_ascii=False,indent=2));r=ingest(paths,profile,a.db);reports.append(r);print(item['system_type'],r['accepted'],'accepted,',r['rejected'],'rejected',flush=True)
    except Exception as e:reports.append({'system_type':item['system_type'],'error':str(e)});print(item['system_type'],'FAILED',str(e),flush=True)
  Path('docs/sync-report.json').write_text(json.dumps(reports,ensure_ascii=False,indent=2))
+ failed={r['system_type'] for r in reports if 'error' in r}
+ if failed.intersection(a.required):raise SystemExit('Required official datasets failed: '+', '.join(sorted(failed.intersection(a.required))))
  if a.export:print('Exported cells',export_cells(a.db,a.export))

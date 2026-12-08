@@ -1,5 +1,5 @@
 """Rebuild the bbox API database from shipped normalized snapshot; no raw XML needed."""
-import json,sqlite3,sys
+import gzip,json,sqlite3,sys
 from pathlib import Path
 # stdlib only, independently usable in deployment.
 root=Path(sys.argv[1] if len(sys.argv)>1 else 'public/data');target=Path(sys.argv[2] if len(sys.argv)>2 else 'data/undercity.sqlite3');target.parent.mkdir(parents=True,exist_ok=True)
@@ -8,7 +8,10 @@ db.executescript('CREATE TABLE IF NOT EXISTS facilities(pk INTEGER PRIMARY KEY,u
 with db:
  db.execute('delete from spatial');db.execute('delete from facilities');db.execute('delete from imports')
  for cell in index['cells']:
-  for f in json.loads((root/cell['file']).read_text())['features']:
+  cell_path=root/cell['file']
+  with (gzip.open(cell_path,'rt') if cell_path.suffix=='.gz' else cell_path.open()) as stream:
+   features=json.load(stream)['features']
+  for f in features:
    p=f['properties'];uid=p['data_source']+'#'+p['id'];existing=db.execute('select 1 from facilities where uid=?',(uid,)).fetchone()
    if existing:continue
    c=f['geometry']['coordinates'];c=[c] if f['geometry']['type']=='Point' else c
