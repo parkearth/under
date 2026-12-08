@@ -9,6 +9,7 @@
 - v1.2.0：新版 3D 半透明地面圖磚與地表投影通過 TypeScript 建置；SQLite 驗證腳本在官方資料庫確認 946,737 筆及七類。完整版容器設定要求掛載該資料庫，否則拒絕啟動。
 - v1.3.0：Railway 單一服務版以本地 FastAPI TestClient 驗證首頁、PWA manifest、API health 與完整資料庫 bbox 查詢均回覆 200；啟動腳本與靜態服務通過 Python 語法檢查。遠端容器及資料庫上傳流程待實際平台驗收。
 - v1.4.0：七類已匯入的官方資料輸出 4,451 個 gzip 分區，共 946,737 筆；逐檔解壓並核對每檔記錄數。Vitest 共 8 項，包含分區讀取、跨區重複去除與發布時間保留；GitHub Pages 專用環境變數下 TypeScript／Vite／Service Worker 建置成功。定期更新工作需在 GitHub Actions 與官方下載服務實際執行驗收；本地未重抓整批 XML。
+- v1.5.0：新增官方 2025 LOD1 I3S 建物模式，與已確認埋深的管線同場串流；TypeScript／Vite 建置和現有測試通過。外部 SceneServer、ArcGIS CDN、地表高程與手機 WebGL 需在公開 HTTPS 網站及實機進一步驗收。
 - 官方法規／資料說明查核：資料源為臺北市資料大平臺；單位說明參考經濟部官方管線標準教育訓練資料第 6–7 頁（PDF 頁碼 7–8）。
 
 ## 驗證限制

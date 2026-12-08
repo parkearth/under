@@ -20,8 +20,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -30,10 +30,14 @@ jobs:
           python3 - <<'PY'
           import json,pathlib
           p=pathlib.Path('public/data');m=json.loads((p/'index.json').read_text())
-          assert m.get('format')=='geojson-gzip-v2' and not m.get('sampled')
-          assert m.get('total_features',0)>=900000
-          assert all((p/c['file']).is_file() for c in m['cells'])
-          assert sum((p/c['file']).stat().st_size for c in m['cells'])<=900000000
+          if m.get('format')!='geojson-gzip-v2' or m.get('sampled'):
+              raise SystemExit('public/data/index.json 是舊版抽樣索引；請將新版 public/data/index.json 和所有 .json.gz 分區檔一起 commit、push 至儲存庫根目錄')
+          if m.get('total_features',0)<900000:
+              raise SystemExit('分區資料筆數不足，拒絕覆蓋線上版本')
+          missing=[c['file'] for c in m['cells'] if not (p/c['file']).is_file()]
+          if missing:raise SystemExit(f'缺少 {len(missing)} 個分區檔，例如 {missing[:3]}；請完整推送 public/data')
+          if sum((p/c['file']).stat().st_size for c in m['cells'])>900000000:
+              raise SystemExit('發行資料超過 GitHub Pages 容量安全限制')
           print(len(m['cells']),'cells /',m['total_features'],'official features')
           PY
       - run: npm ci

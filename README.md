@@ -44,6 +44,7 @@ docker compose up --build -d
 - 拖曳／雙指操作地圖，右側可切換圖層、開啟設施清單、定位與縮放。
 - 點擊線段、點位或「附近設施清單」查看資訊。缺少的值顯示「未提供」。
 - 「地下 3D」以起終點埋深沿線長比例內插，旋轉／縮放／俯視；地面可見具座標對應的 OSM 半透明圖磚及管線平面光影，可調底圖透明度。滑桿控制可見深度，可啟用垂直切割。
+- 「官方 3D 建物」會串流臺北市都市發展局 2025 年 LOD1 全市建物白模（I3S），與通過埋深檢查的管線同場顯示；可在深度面板關閉，並使用原有的 Three.js 地下剖面。建物服務或 3D 引擎無法載入時自動回到原有 3D。剖面切割使用原有 3D 模式。
 - 「單一管線 3D 檢視」隔離選取設施。切回多管線可恢復全部已啟用圖層。
 - 「切換展示」顯示 15 筆明確標識的合成線段，與真實管線完全分開。展示的深度只屬於合成場景。
 - 「我的收藏」儲存**目前地圖中心**於本機，不會上傳位置。
@@ -81,6 +82,8 @@ GeoJSON Feature 的 `geometry` 為 WGS84 Point 或 LineString，`properties` 包
 
 3D 採局部相對地表基準，不含實測地形模型；地面圖磚依 WGS84 座標配準於水平面，**不代表實測道路高程**。彩色光影表示可用管線的平面投影，並非地面設施。垂直放大 ×8，管徑是辨識符號；中間折點深度沿線長內插，不能視為逐點實測。深度尺規是圖例，不是可用於量測的空間工具。
 
+官方建物模式透過 ArcGIS Maps SDK 串接[臺北市都市發展局 2025 年 LOD1 I3S 服務](https://historygis.udd.gov.taipei/arcgis/rest/services/Hosted/LOD1_2025/SceneServer)。不使用需要 API 金鑰的高程服務；地表為平面示意，建物模型與管線沒有實測垂直高程配準。管線使用相對地表深度及 ×8 視覺放大，**不能據此判讀建物基礎、地下室與管線的實際間距或衝突**。此模式需要網路、外部 3D 引擎與官方服務可連線；服務中斷會退回原有模式，不會顯示虛構建物。離線不快取建物模型。
+
 AR 入口在 iPhone 與 Android 提供相機疊圖：使用者允許攝影機與定位後，對照街景手動校準方向及左右位移。只顯示深度及單位已確認的線形，並提示 GPS 誤差。這種疊圖沒有空間追蹤、視覺地標錨定、地形高程或施工精度；須由使用者校準。瀏覽器若回報支援 WebXR `immersive-ar`，可再選用 WebXR 空間追蹤，使用原有的手動方向、前後／左右偏移及手機距地表高度調整。裝置或權限不支援時可留在相機疊圖，亦可切換 3D。尚未進行實機相機與現地 AR 驗收。
 
 ## 匯入與更新
@@ -111,6 +114,7 @@ Service Worker 預快取編譯後 HTML/JS/CSS/圖示。IndexedDB 保留最近最
 - `src/components/CityMap.tsx`：MapLibre 圖層與選取。
 - `src/components/CameraAR.tsx`：iPhone／Android 相機疊圖與手動校準。
 - `src/components/Underground.tsx`：Three.js、剖面、WebXR。
+- `src/components/OfficialBuildings.tsx`：官方 I3S 建物場景與管線套疊。
 - `src/App.tsx`、`src/style.css`：手機優先操作介面。
 - `server/`：FastAPI、ETL、來源 profile、下載／更新與快照還原。
 - `public/data/`：官方壓縮分區檔，`server/export_static.py` 產生；`dist/` 為編譯輸出。
@@ -125,4 +129,4 @@ python -m pytest server -q
 npm run build
 ```
 
-一般本地建置會產生 `public/release/TaipeiUnderCity_v1.4.0_pages_source.zip`；GitHub Actions 設定 `SKIP_SOURCE_PACKAGE=1`，不在公開網站重複打包原始碼。原始碼包內含完整分區檔，不含密鑰、node_modules、原始大型 XML、SQLite 或服務帳號。
+一般本地建置會產生 `public/release/TaipeiUnderCity_v1.5.0_buildings_source.zip`；GitHub Actions 設定 `SKIP_SOURCE_PACKAGE=1`，不在公開網站重複打包原始碼。原始碼包內含完整分區檔，不含密鑰、node_modules、原始大型 XML、SQLite 或服務帳號。

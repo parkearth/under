@@ -4,10 +4,12 @@
 
 ## 首次部署
 
-1. 解壓 `TaipeiUnderCity_v1.4.0_pages_source.zip`。確認內層 `TaipeiUnderCity` 有 `package.json`、`.github/workflows`、`public/data/index.json` 及大量 `.json.gz` 分區檔。
+1. 解壓 `TaipeiUnderCity_v1.5.0_buildings_source.zip`。確認內層 `TaipeiUnderCity` 有 `package.json`、`.github/workflows`、`public/data/index.json` 及 4,451 個 `.json.gz` 分區檔。
 2. 建議使用 GitHub Desktop 將內層所有內容複製到 `parkearth/under` 儲存庫**根目錄**，提交並推送至 `main`。不要只上傳 ZIP，也不要上傳 2 GB SQLite。既有 `docs` 編譯檔可保留；以下的 GitHub Actions 發布會改用 `dist`，不讀取它們。
 3. GitHub 儲存庫 **Settings → Pages → Build and deployment → Source** 改為 **GitHub Actions**，儲存。
 4. 在 **Actions** 頁籤手動執行 **Publish bundled official cells (first deployment)**，等它成功並確認網站顯示「官方分區資料」。這一步使用包內已驗證資料，不需重新下載大型 XML。
+
+如果先前已部署 1.4 版，直接更新原始碼並推送後，執行 **Refresh official data and publish PWA**；若官方更新暫時失敗，為保留已驗證資料也可執行首次部署工作流程，但這會部署包內標示的來源日期。發布工作會先檢查索引版本與每一個分區檔，缺檔時顯示原因，避免覆蓋線上版本。
 
 ## 定期更新
 
@@ -25,6 +27,7 @@
 - 超過 2,000 筆時前端顯示筆數上限提示，請放大地圖查看較小範圍；分區檔本身不抽樣。
 - 地圖 3D 僅使用埋深與單位經確認的線形，不能用於施工定位。
 - 一般地址搜尋仍需另外的地理編碼 API；內建地標和經緯度搜尋不受影響。
+- 官方建物模式從臺北市都發局 2025 LOD1 I3S 服務即時串流建物幾何；需要網路與服務可用。建物與管線使用不同垂直資料基準，僅供視覺化；服務無法載入會回到原有地下 3D。建物模型不納入離線快取。
 
 ## 排錯
 
