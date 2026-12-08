@@ -5,7 +5,8 @@ import {demoData,type Bounds} from '../src/model';
 
 it('loads compressed cells, removes boundary duplicates and keeps the publication time',async()=>{
  const feature=demoData().features[0];feature.properties.demo=false;
- const packet={type:'FeatureCollection',features:[feature]};
+ const outside=structuredClone(feature);outside.properties.id='OUTSIDE';outside.geometry={type:'LineString',coordinates:[[121.6,25.06],[121.601,25.061]]};
+ const packet={type:'FeatureCollection',features:[feature,outside]};
  const bytes=await new Response(new Blob([JSON.stringify(packet)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
  const stamp='2026-10-01T02:00:00Z';
  vi.stubGlobal('fetch',vi.fn(async(url:string)=>{
