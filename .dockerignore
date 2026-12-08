@@ -1,0 +1,9 @@
+node_modules
+.git
+.openai
+dist
+data
+.venv
+.env
+__pycache__
+public/release
