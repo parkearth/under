@@ -1,0 +1,52 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    depends_on:
+      - api
+    restart: unless-stopped
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      UNDERCITY_DB: /app/data/undercity.sqlite3
+      GEOCODER_USER_AGENT: ${GEOCODER_USER_AGENT:?Set a contact User-Agent in .env}
+      GEOCODER_URL: https://nominatim.openstreetmap.org/search
+    volumes:
+      - type: bind
+        source: ./data/undercity.sqlite3
+        target: /app/data/undercity.sqlite3
+        read_only: true
+        bind:
+          create_host_path: false
+    command: ["sh", "-c", "python server/verify_full_db.py && exec uvicorn server.app:app --host 0.0.0.0 --port 8000"]
+    restart: unless-stopped
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    restart: unless-stopped
+  etl:
+    profiles: ["maintenance"]
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    volumes:
+      - ./data:/app/data
+      - ./docs:/app/docs
+      - ./public/data:/app/public/data
+    command: ["python", "server/sync.py", "--systems", "sewer", "gas", "--db", "/app/data/undercity.sqlite3"]
+volumes:
+  caddy_data:
+  caddy_config:
